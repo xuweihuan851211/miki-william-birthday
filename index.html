@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b1b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff91d0'/%3E%3C/svg%3E">
+  <title>For Miki &amp; William — Happy Birthday</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff7ff;
+      --muted: #c4b4d1;
+      --pink: #ff91d0;
+      --violet: #c9a1ff;
+      --deep: #100b1b;
+      --serif: Georgia, "Times New Roman", serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 49% 44%, rgba(119, 56, 144, .22), transparent 38%),
+        radial-gradient(ellipse at 10% 12%, rgba(76, 48, 113, .2), transparent 32%),
+        linear-gradient(145deg, #100b1b 0%, #171022 52%, #100b1b 100%);
+    }
+
+    body::before, body::after {
+      position: fixed;
+      z-index: -1;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      content: "";
+      filter: blur(100px);
+      opacity: .14;
+      pointer-events: none;
+    }
+    body::before { top: 10%; left: -260px; background: #d275ff; }
+    body::after { right: -260px; bottom: 4%; background: #ff79c8; }
+
+    .page {
+      position: relative;
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 20px 24px;
+    }
+
+    .topline {
+      display: flex;
+      width: min(100%, 1080px);
+      align-items: center;
+      justify-content: space-between;
+      color: #dacbe4;
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border: 1px solid rgba(255, 190, 231, .36);
+      border-radius: 50%;
+      color: var(--pink);
+      font: 16px var(--serif);
+    }
+    .date { color: #a998b8; letter-spacing: .14em; }
+
+    main {
+      display: flex;
+      width: min(100%, 1080px);
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 0 16px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 2px 0 13px;
+      color: #e6a8d7;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .36em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font: 400 clamp(38px, 6.2vw, 68px)/1.04 var(--serif);
+      letter-spacing: -.045em;
+      text-shadow: 0 0 40px rgba(255, 145, 208, .15);
+    }
+    h1 span {
+      color: #eab5e8;
+      background: linear-gradient(105deg, #ffd1ed 10%, #d2b1ff 92%);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font: italic 16px/1.5 var(--serif);
+      letter-spacing: .025em;
+    }
+
+    .chinese-name {
+      margin: 5px 0 0;
+      color: #e5b7df;
+      font-size: 13px;
+      letter-spacing: .24em;
+    }
+    .chinese-name span {
+      display: inline-block;
+      animation: name-float 2.6s ease-in-out infinite;
+      text-shadow: 0 0 14px rgba(255, 166, 224, .5);
+    }
+    .chinese-name span:nth-child(2) { animation-delay: .2s; }
+    .chinese-name span:nth-child(3) { animation-delay: .4s; }
+    @keyframes name-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .stage {
+      position: relative;
+      width: min(100%, 760px);
+      height: clamp(310px, 43vh, 430px);
+      margin: 2px 0 0;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .stage:active { cursor: grabbing; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .stage-hint {
+      position: absolute;
+      right: 0;
+      bottom: 6px;
+      left: 0;
+      color: rgba(224, 207, 234, .64);
+      font-size: 10px;
+      letter-spacing: .17em;
+      pointer-events: none;
+      text-transform: uppercase;
+    }
+    .stage-hint .drag-icon { margin-right: 7px; color: #e9b5e7; font-size: 13px; }
+
+    .action-row {
+      display: flex;
+      min-height: 53px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    button {
+      position: relative;
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 0 25px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 188, 232, .48);
+      border-radius: 999px;
+      color: #fff4fc;
+      background: linear-gradient(110deg, rgba(184, 102, 179, .22), rgba(132, 102, 192, .26));
+      box-shadow: 0 8px 32px rgba(162, 85, 172, .12), inset 0 1px rgba(255,255,255,.09);
+      cursor: pointer;
+      font: 500 13px/1 inherit;
+      letter-spacing: .055em;
+      transition: border-color .25s, background .25s, transform .25s, box-shadow .25s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 205, 239, .8);
+      background: linear-gradient(110deg, rgba(211, 119, 199, .34), rgba(153, 117, 219, .36));
+      box-shadow: 0 12px 34px rgba(196, 102, 196, .2), inset 0 1px rgba(255,255,255,.12);
+    }
+    button:focus-visible { outline: 2px solid #ffd1ed; outline-offset: 4px; }
+    button:disabled { cursor: default; opacity: .72; }
+    .button-icon { color: #ffc0e8; font-size: 16px; }
+    .music-toggle {
+      min-height: 38px;
+      padding: 0 18px;
+      border-color: rgba(215, 177, 235, .3);
+      background: rgba(255, 255, 255, .025);
+      box-shadow: none;
+      font-size: 11px;
+    }
+    .music-toggle:hover { box-shadow: 0 8px 26px rgba(196, 102, 196, .14); }
+    .music-status { margin-top: -3px; }
+    .hint { margin: 0; color: #9888a5; font-size: 10px; letter-spacing: .04em; }
+
+    .love-note {
+      min-height: 55px;
+      max-width: 520px;
+      margin: 22px 10px 0;
+      color: #f5d6ef;
+      font: italic clamp(15px, 2.2vw, 19px)/1.55 var(--serif);
+      letter-spacing: .015em;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .9s ease, transform .9s ease;
+    }
+    .love-note.visible { opacity: 1; transform: translateY(0); }
+    .love-note small {
+      display: block;
+      margin-top: 6px;
+      color: #bda9c9;
+      font: 10px/1.5 var(--serif);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    footer {
+      color: #8e7c9a;
+      font: 11px/1.5 var(--serif);
+      letter-spacing: .08em;
+      text-align: center;
+    }
+    footer span { color: #df9ccf; }
+
+    @media (max-height: 760px) and (min-width: 600px) {
+      .page { padding-top: 18px; padding-bottom: 15px; }
+      .stage { height: min(39vh, 350px); }
+      .love-note { margin-top: 12px; }
+      main { padding-top: 15px; padding-bottom: 10px; }
+    }
+    @media (max-width: 520px) {
+      .page { padding: 20px 16px 18px; }
+      .topline { font-size: 9px; }
+      .brand-mark { width: 25px; height: 25px; }
+      .date { letter-spacing: .08em; }
+      .stage { height: 330px; margin-top: 14px; }
+      .stage-hint { bottom: 2px; font-size: 9px; }
+      .subtitle { font-size: 15px; }
+      .love-note { margin-top: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .chinese-name span { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topline">
+      <div class="brand"><span class="brand-mark">M</span><span>A little celebration</span></div>
+      <div class="date">Made with love · just for you</div>
+    </header>
+
+    <main>
+      <p class="eyebrow">A day as lovely as you</p>
+      <h1>Happy Birthday,<br><span>Miki &amp; William</span></h1>
+      <p class="subtitle">Two hearts, one beautiful story.</p>
+      <p class="chinese-name" aria-label="吴小琴"><span>吴</span><span>小</span><span>琴</span></p>
+
+      <div class="stage" id="stage" aria-label="A rotating ASCII birthday cake. Drag left or right to change the view.">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <div class="stage-hint"><span class="drag-icon">↔</span>drag to turn your little world</div>
+      </div>
+
+      <div class="action-row">
+        <button id="blow" type="button"><span class="button-icon">✧</span><span>吹灭蜡烛</span></button>
+        <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false">
+          <span class="button-icon">♫</span><span>播放浪漫背景音乐</span>
+        </button>
+        <p class="hint music-status" id="music-status" aria-live="polite">点按播放轻柔的原创旋律</p>
+        <p class="hint" id="hint">闭上眼睛，许一个愿望</p>
+      </div>
+      <p class="love-note" id="love-note" aria-live="polite">
+        In every little universe, I would still find my way to you.
+        <small>All my love, today and always</small>
+      </p>
+    </main>
+
+    <footer>Celebrating <span>you</span>, and all the magic still to come</footer>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      const stage = document.getElementById("stage");
+      const button = document.getElementById("blow");
+      const musicButton = document.getElementById("music-toggle");
+      const musicStatus = document.getElementById("music-status");
+      const hint = document.getElementById("hint");
+      const note = document.getElementById("love-note");
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const colors = ["#f6b9e8", "#e7a9ef", "#d4adff", "#ffcaed", "#bfa1ed"];
+      let width = 0, height = 0, dpr = 1, yaw = -.45, pitch = -.12;
+      let dragging = false, previousX = 0, previousY = 0, blown = false, transition = 0, heartRotation = 0;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      let audioContext = null, musicGain = null, musicTimer = null, musicPlaying = false, musicBeat = 0;
+      let musicStartPending = false, resumeAttempt = 0;
+      let lastTime = performance.now();
+
+      function playNote(frequency, startAt, duration, volume, type = "sine") {
+        const oscillator = audioContext.createOscillator();
+        const envelope = audioContext.createGain();
+        const filter = audioContext.createBiquadFilter();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, startAt);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1500, startAt);
+        envelope.gain.setValueAtTime(.0001, startAt);
+        envelope.gain.linearRampToValueAtTime(volume, startAt + .22);
+        envelope.gain.exponentialRampToValueAtTime(.0001, startAt + duration);
+        oscillator.connect(filter);
+        filter.connect(envelope);
+        envelope.connect(musicGain);
+        oscillator.onended = () => {
+          oscillator.disconnect();
+          filter.disconnect();
+          envelope.disconnect();
+        };
+        oscillator.start(startAt);
+        oscillator.stop(startAt + duration + .05);
+      }
+
+      function playMusicStep() {
+        if (!musicPlaying) return;
+        const melody = [659.25, 784, 880, 784, 698.46, 659.25, 587.33, 523.25];
+        const bass = [130.81, 196, 164.81, 220, 174.61, 261.63, 220, 196];
+        const chords = [[261.63, 329.63, 392, 493.88], [174.61, 220, 261.63, 329.63]];
+        const now = audioContext.currentTime;
+        const step = musicBeat % melody.length;
+        if (step === 0 || step === 4) {
+          chords[step / 4].forEach(note => playNote(note, now, 6.3, .009));
+        }
+        playNote(bass[step], now, 2.8, .018);
+        playNote(melody[step], now, 1.6, .025);
+        playNote(melody[step] * 1.5, now + .025, 1.15, .006, "triangle");
+        musicBeat++;
+        musicTimer = window.setTimeout(playMusicStep, 1600);
+      }
+
+      function startMusic(userInitiated) {
+        if (musicPlaying) return;
+        if (musicStartPending) {
+          if (!userInitiated) return;
+          resumeAttempt++;
+          musicStartPending = false;
+        }
+        if (!AudioContextClass) {
+          musicStatus.textContent = "此浏览器暂不支持背景音乐";
+          return;
+        }
+        try {
+          if (!audioContext) {
+            audioContext = new AudioContextClass();
+            musicGain = audioContext.createGain();
+            musicGain.gain.value = .0001;
+            musicGain.connect(audioContext.destination);
+          }
+          musicStartPending = true;
+          musicButton.disabled = userInitiated;
+          musicStatus.textContent = userInitiated ? "正在准备音乐…" : "正在尝试自动播放音乐…";
+          const attempt = ++resumeAttempt;
+          const timeout = window.setTimeout(() => {
+            if (attempt !== resumeAttempt || musicPlaying || audioContext.state === "running") return;
+            resumeAttempt++;
+            musicStartPending = false;
+            musicButton.disabled = false;
+            musicStatus.textContent = "浏览器限制了自动播放，点按按钮播放";
+          }, 1800);
+          audioContext.resume().then(() => {
+            window.clearTimeout(timeout);
+            if (attempt !== resumeAttempt) return;
+            musicStartPending = false;
+            musicButton.disabled = false;
+            if (audioContext.state !== "running") {
+              musicStatus.textContent = "浏览器限制了自动播放，点按按钮播放";
+              return;
+            }
+            musicPlaying = true;
+            musicBeat = 0;
+            const now = audioContext.currentTime;
+            musicGain.gain.cancelScheduledValues(now);
+            musicGain.gain.setValueAtTime(musicGain.gain.value, now);
+            musicGain.gain.linearRampToValueAtTime(.55, now + 1.2);
+            musicButton.setAttribute("aria-pressed", "true");
+            musicButton.innerHTML = '<span class="button-icon">♫</span><span>暂停背景音乐</span>';
+            musicStatus.textContent = "浪漫音乐正在播放";
+            playMusicStep();
+          }).catch(error => {
+            window.clearTimeout(timeout);
+            if (attempt !== resumeAttempt) return;
+            musicStartPending = false;
+            musicButton.disabled = false;
+            musicStatus.textContent = userInitiated
+              ? "音乐无法启动，请检查设备音量或浏览器设置"
+              : "浏览器限制了自动播放，点按按钮播放";
+            if (userInitiated) console.error("Background music could not start:", error);
+          });
+        } catch (error) {
+          musicStartPending = false;
+          musicButton.disabled = false;
+          musicStatus.textContent = "音乐初始化失败，请刷新页面后重试";
+          console.error("Background music initialization failed:", error);
+        }
+      }
+
+      function toggleMusic() {
+        if (!musicPlaying) {
+          startMusic(true);
+          return;
+        }
+        musicPlaying = false;
+        window.clearTimeout(musicTimer);
+        const now = audioContext.currentTime;
+        musicGain.gain.cancelScheduledValues(now);
+        musicGain.gain.setValueAtTime(musicGain.gain.value, now);
+        musicGain.gain.linearRampToValueAtTime(.0001, now + .35);
+        musicButton.setAttribute("aria-pressed", "false");
+        musicButton.innerHTML = '<span class="button-icon">♫</span><span>播放浪漫背景音乐</span>';
+        musicStatus.textContent = "音乐已暂停";
+      }
+
+      function startMusicFromWeixin() {
+        if (musicPlaying) return;
+        if (musicStartPending) {
+          resumeAttempt++;
+          musicStartPending = false;
+        }
+        startMusic(false);
+      }
+
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      new ResizeObserver(resize).observe(stage);
+
+      function project(point, scale) {
+        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+        const x = point.x * cosY - point.z * sinY;
+        const z = point.x * sinY + point.z * cosY;
+        const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
+        const y = point.y * cosX - z * sinX;
+        const depth = point.y * sinX + z * cosX;
+        const perspective = 680 / (680 + depth);
+        return {
+          x: width / 2 + x * scale * perspective,
+          y: height * .54 - y * scale * perspective,
+          depth,
+          alpha: Math.max(.36, Math.min(1, .72 + (depth + 150) / 650))
+        };
+      }
+
+      function cakePoints() {
+        const points = [];
+        const glyphs = ["@", "%", "#", "+", "=", "*", ".", ":", "~"];
+        const add = (x, y, z, color, size, glyph) => points.push({ x, y, z, color, size, glyph });
+        const ring = (radius, y, count, color, size, offset = 0, chars = glyphs) => {
+          for (let i = 0; i < count; i++) {
+            const a = i / count * Math.PI * 2 + offset;
+            add(Math.cos(a) * radius, y, Math.sin(a) * radius, color, size, chars[i % chars.length]);
+          }
+        };
+        const tier = (radius, bottom, top, rows, color, count) => {
+          for (let row = 0; row <= rows; row++) {
+            const y = bottom + (top - bottom) * row / rows;
+            const r = radius * (1 - .035 * Math.sin(row / rows * Math.PI));
+            const shade = row % 3 === 0 ? "#f8c5ec" : color;
+            ring(r, y, count, shade, row === rows ? 12 : 11, row * .08);
+          }
+          ring(radius, bottom + 2, count, "#c98bd8", 10, .03, ["-", "=", "·"]);
+          ring(radius, top - 3, count, "#ffe0f4", 10, 0, ["*", "·", "o"]);
+          for (let r = .25; r < radius - 7; r += 16) {
+            const n = Math.max(8, Math.round(count * r / radius));
+            ring(r, top + 1, n, r > radius * .7 ? "#edb7e7" : "#cda9f0", 10, r * .05, ["·", "+", "*", "°"]);
+          }
+        };
+        tier(132, -68, 8, 8, "#df9de5", 48);
+        tier(91, 8, 78, 7, "#e5a5e9", 36);
+
+        for (let i = 0; i < 5; i++) {
+          const x = (i - 2) * 25;
+          const z = (i % 2 ? 10 : -5);
+          const base = 79;
+          for (let j = 0; j < 5; j++) add(x, base + j * 7, z, j % 2 ? "#f6caed" : "#dcacf0", 10, j % 2 ? "|" : "¦");
+          if (!blown) {
+            const flicker = Math.sin(performance.now() / 95 + i * 2) * 2;
+            add(x, base + 43 + flicker, z, "#ffe9ad", 14, "✦");
+            add(x, base + 34 + flicker, z, "#ffb5d8", 11, "♦");
+          }
+        }
+        return points;
+      }
+
+      function heartPoints(count) {
+        const points = [];
+        const chars = Array.from("William");
+        const layers = Math.max(8, Math.min(12, Math.round(count / 120)));
+        const around = Math.ceil(count / layers);
+        for (let i = 0; i < count; i++) {
+          const layer = Math.floor(i / around);
+          const step = i % around;
+          const t = (step + layer * .37) / around * Math.PI * 2;
+          const r = (layer + .25) / layers;
+          const x = 16 * Math.pow(Math.sin(t), 3) * r;
+          const y = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * r;
+          points.push({
+            x: x * 7.1, y: y * 7.1, z: Math.sin(t * 3 + layer * .6) * 24,
+            color: colors[i % colors.length], size: 12, glyph: chars[i % chars.length]
+          });
+        }
+        return points;
+      }
+
+      function draw(now) {
+        const dt = Math.min((now - lastTime) / 1000, .05);
+        lastTime = now;
+        if (!dragging && !reduceMotion) {
+          if (blown) heartRotation += dt * .34;
+          else yaw += dt * .22;
+        }
+        if (blown) transition = Math.min(1, transition + dt * .72);
+
+        ctx.clearRect(0, 0, width, height);
+        const glow = ctx.createRadialGradient(width / 2, height * .56, 10, width / 2, height * .56, width * .42);
+        glow.addColorStop(0, blown ? "rgba(227,139,220,.13)" : "rgba(218,139,228,.10)");
+        glow.addColorStop(1, "rgba(16,11,27,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+
+        const scale = Math.min(width / 390, height / (blown ? 360 : 320), 1.35);
+        const cake = cakePoints();
+        const heart = blown ? heartPoints(cake.length) : [];
+        let points;
+        if (blown) {
+          const ease = transition * transition * (3 - 2 * transition);
+          const cos = Math.cos(heartRotation), sin = Math.sin(heartRotation);
+          points = cake.map((from, i) => {
+            const to = heart[i];
+            return {
+              x: from.x * (1 - ease) + (to.x * cos - to.y * sin) * ease,
+              y: from.y * (1 - ease) + (to.x * sin + to.y * cos) * ease,
+              z: from.z * (1 - ease) + to.z * ease,
+              color: ease > .45 ? to.color : from.color,
+              size: 10 + ease * 2,
+              glyph: ease > .45 ? to.glyph : from.glyph
+            };
+          });
+          if (transition > .16 && !note.classList.contains("visible")) note.classList.add("visible");
+        } else {
+          points = cake;
+        }
+
+        points.map(point => ({ point, screen: project(point, scale) }))
+          .sort((a, b) => a.screen.depth - b.screen.depth)
+          .forEach(({ point, screen }) => {
+            ctx.globalAlpha = screen.alpha;
+            ctx.fillStyle = point.color;
+            ctx.font = `${point.size * scale}px "Courier New", monospace`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.shadowColor = point.color;
+            ctx.shadowBlur = 7;
+            ctx.fillText(point.glyph, screen.x, screen.y);
+          });
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+
+        if (!blown) {
+          const label = project({ x: 0, y: -82, z: 127 }, scale);
+          ctx.globalAlpha = .8;
+          ctx.fillStyle = "#ffe1f5";
+          ctx.font = `italic ${Math.max(11, 13 * scale)}px Georgia, serif`;
+          ctx.textAlign = "center";
+          ctx.fillText("Miki", label.x, label.y);
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+
+      stage.addEventListener("pointerdown", event => {
+        dragging = true;
+        previousX = event.clientX;
+        previousY = event.clientY;
+        stage.setPointerCapture(event.pointerId);
+      });
+      stage.addEventListener("pointermove", event => {
+        if (!dragging) return;
+        yaw += (event.clientX - previousX) * .012;
+        pitch = Math.max(-.55, Math.min(.38, pitch + (event.clientY - previousY) * .008));
+        previousX = event.clientX;
+        previousY = event.clientY;
+      });
+      stage.addEventListener("pointerup", () => { dragging = false; });
+      stage.addEventListener("pointercancel", () => { dragging = false; });
+
+      button.addEventListener("click", () => {
+        if (blown) return;
+        blown = true;
+        yaw = 0;
+        pitch = 0;
+        button.disabled = true;
+        button.innerHTML = '<span class="button-icon">♡</span><span>愿望已送达</span>';
+        hint.textContent = "愿每一个愿望，都闪闪发光";
+      });
+      musicButton.addEventListener("click", toggleMusic);
+      document.addEventListener("pointerdown", () => {
+        if (!musicPlaying && !musicStartPending) startMusic(false);
+      }, { once: true, capture: true });
+      window.addEventListener("load", () => startMusic(false), { once: true });
+      if (window.WeixinJSBridge) startMusicFromWeixin();
+      document.addEventListener("WeixinJSBridgeReady", startMusicFromWeixin, { once: true });
+    })();
+  </script>
+</body>
+</html>
